@@ -18,29 +18,30 @@ button{cursor:pointer}button.pri{background:var(--real);color:#fff;border-color:
 .banner p{margin:0;color:var(--mute);font-size:12.5px}
 .stages{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:12px}
 .stage{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 9px}
-.stage b{color:var(--real)}
-.stage.tw b{color:var(--twin)}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(260px,310px);gap:12px;padding:12px 18px}
+.stage b{color:var(--real)}.stage.tw b{color:var(--twin)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(260px,315px);gap:12px;padding:12px 18px}
 @media(max-width:1050px){.grid{grid-template-columns:1fr}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
 .card h3{margin:0 0 8px;font-size:13px;display:flex;justify-content:space-between;align-items:center}
 .card h3 span{font-weight:400;color:var(--mute);font-size:12px}
-canvas{width:100%;height:280px;display:block;background:var(--bg);border-radius:8px}
+canvas{width:100%;height:285px;display:block;background:var(--bg);border-radius:8px}
 .wide{grid-column:1/-1}
 .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
 @media(max-width:850px){.kpis{grid-template-columns:repeat(3,1fr)}}
 .kpi b{display:block;font:600 18px var(--mono)}.kpi span{color:var(--mute);font-size:11.5px}
 .tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:600}td.n{font-family:var(--mono)}
+tr.hi{background:rgba(15,118,110,.08)}
 .pane{display:none;overflow-x:auto}.pane.on{display:block}
 .row{display:flex;gap:8px;align-items:center;margin:6px 0}.row input[type=range]{flex:1;padding:0}
-.bar{display:grid;grid-template-columns:34px 1fr 68px;gap:8px;align-items:center;margin:4px 0;font-size:12px}
-.bar i{display:block;height:10px;border-radius:3px;background:var(--mute)}.bar i.best{background:var(--real)}.bar i.dist{background:var(--accent)}
-.res{border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:8px;font-size:12.5px;background:var(--bg)}
+.bar{display:grid;grid-template-columns:36px 1fr 56px;gap:6px;align-items:center;margin:3px 0;font-size:11.5px}
+.bar i{display:block;height:9px;border-radius:3px;background:var(--mute)}.bar i.best{background:var(--real)}.bar i.dist{background:var(--accent)}
+.res{border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:8px;font-size:12px;background:var(--bg)}
 .sm{color:var(--mute);font-size:12px}
 .leg{display:flex;gap:12px;font-size:11.5px;color:var(--mute);margin-top:6px;flex-wrap:wrap}
 .tag{display:inline-block;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:600}
 .tag.good{background:rgba(21,128,61,.15);color:var(--ok)}.tag.warn{background:rgba(180,83,9,.15);color:var(--twin)}.tag.bad{background:rgba(185,28,28,.15);color:var(--bad)}
+#what{max-height:175px;overflow-y:auto}
 #log{font:12px/1.5 var(--mono);height:160px;overflow:auto;background:var(--bg);border-radius:8px;padding:8px;color:var(--mute)}
 #log .t{color:var(--twin)}#log .r{color:var(--real)}
 .note{border-left:3px solid var(--twin);padding:6px 12px;color:var(--mute);font-size:12px;margin:0 18px 18px;background:var(--panel);border-radius:0 8px 8px 0}
@@ -48,6 +49,13 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{text-align:left
 
 <div class="top">
   <div class="brand">EdgeOrchestrate <small>v2 Multi-Node NDT + PPO Console</small></div>
+  <label>Topology
+    <select id="nNodes">
+      <option value="4">4 Nodes (6 links)</option>
+      <option value="8" selected>8 Nodes (28 links)</option>
+      <option value="20">20 Nodes (190 links)</option>
+    </select>
+  </label>
   <label>Condition
     <select id="cond">
       <option value="normal">Normal</option>
@@ -58,7 +66,7 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{text-align:left
   <label>Policy
     <select id="pol">
       <option value="ppo_v2">PPO v2 + DR (Multi-Node)</option>
-      <option value="ppo_v1">PPO v1 (Legacy Node-3 Collapse)</option>
+      <option value="ppo_v1">PPO v1 (Legacy Single-Node Collapse)</option>
       <option value="greedy">Greedy (Min Queue)</option>
       <option value="rr">Round Robin</option>
     </select>
@@ -71,14 +79,14 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{text-align:left
 <div class="banner">
   <h2>
     <span>Problem Statement: Safe Offline RL for Dynamic Edge Microservice Orchestration</span>
-    <span class="tag good">v2 Active: State-Dependent Multi-Node Routing</span>
+    <span class="tag good" id="modeTag">v2 Active: 8-Node State-Dependent Routing</span>
   </h2>
-  <p>Training RL directly on live edge infrastructure is slow and risky. EdgeOrchestrate trains a PPO agent inside a learned <b>Network Digital Twin (MLP surrogate)</b>, applies <b>Domain Randomization + 500-step Fine-Tuning (Phase 5b)</b> to close the sim-to-real gap (&Delta;), and deploys across heterogeneous edge nodes using <b>source-node locality</b> and <b>queue backpressure</b>.</p>
+  <p>Training RL directly on live edge infrastructure is slow and risky. EdgeOrchestrate trains PPO inside a learned <b>Network Digital Twin (MLP surrogate)</b>, applies <b>Domain Randomization + 500-step Fine-Tuning (Phase 5b)</b> to reduce the sim-to-real gap (&Delta;), and deploys across heterogeneous edge nodes using <b>source-node locality</b> and <b>queue backpressure</b>.</p>
   <div class="stages">
-    <div class="stage"><b>1. Emulated Network:</b> 8 heterogeneous nodes, 28 links, Alibaba trace tasks</div>
-    <div class="stage tw"><b>2. Digital Twin:</b> Predicts next load, queue &amp; availability from telemetry</div>
-    <div class="stage"><b>3. PPO v2 + DR + FT:</b> Routes locally or offloads dynamically across 6–8 nodes</div>
-    <div class="stage tw"><b>4. Sim-to-Real Audit:</b> Measures live &Delta; between Twin prediction &amp; Real execution</div>
+    <div class="stage"><b>1. Real Network (Left):</b> Ground-truth emulated physics, queues &amp; churn</div>
+    <div class="stage tw"><b>2. Digital Twin (Right):</b> Learned surrogate predicting next state (lags sudden spikes)</div>
+    <div class="stage"><b>3. PPO v2 + DR + FT:</b> Dynamic multi-node routing (no single-node collapse)</div>
+    <div class="stage tw"><b>4. Sim-to-Real Audit:</b> Live &Delta; between Twin prediction &amp; Real execution</div>
   </div>
 </div>
 
@@ -103,20 +111,15 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{text-align:left
   </div>
 
   <aside class="card">
-    <h3>What-If Scheduler <span>test source locality &amp; offloading</span></h3>
+    <h3>What-If Scheduler <span>source locality &amp; offloading</span></h3>
     <div class="row">
-      <span class="sm" style="width:78px">Source Node</span>
-      <select id="srcNode" style="flex:1">
-        <option value="0">N0 (44 Mcps)</option><option value="1">N1 (52 Mcps)</option>
-        <option value="2">N2 (38 Mcps)</option><option value="3">N3 (64.2 Mcps)</option>
-        <option value="4">N4 (41 Mcps)</option><option value="5">N5 (57 Mcps)</option>
-        <option value="6">N6 (34.7 Mcps)</option><option value="7">N7 (48 Mcps)</option>
-      </select>
+      <span class="sm" style="width:74px">Source Node</span>
+      <select id="srcNode" style="flex:1"></select>
     </div>
-    <div class="row"><span class="sm" style="width:78px">CPU (kcyc)</span><input type="range" id="cpu" min="100" max="900" value="500"><b id="cpuv" style="width:40px;font-family:var(--mono)">500</b></div>
-    <div class="row"><span class="sm" style="width:78px">Data (Mbit)</span><input type="range" id="dat" min="100" max="900" value="500"><b id="datv" style="width:40px;font-family:var(--mono)">500</b></div>
+    <div class="row"><span class="sm" style="width:74px">CPU (kcyc)</span><input type="range" id="cpu" min="100" max="900" value="500"><b id="cpuv" style="width:36px;font-family:var(--mono)">500</b></div>
+    <div class="row"><span class="sm" style="width:74px">Data (Mbit)</span><input type="range" id="dat" min="100" max="900" value="500"><b id="datv" style="width:36px;font-family:var(--mono)">500</b></div>
     <div class="row"><button class="pri" id="ask">Ask Twin</button><button id="dep" disabled>Deploy Best</button></div>
-    <div id="what" class="sm">Click <b>Ask Twin</b> to compare local execution (0 tx delay) vs remote offloading across all 8 nodes.</div>
+    <div id="what" class="sm">Click <b>Ask Twin</b> to compare local execution (0 tx delay) vs remote offloading.</div>
     <div class="res" id="res">No task deployed yet.</div>
   </aside>
 
@@ -125,8 +128,8 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{text-align:left
   <div class="card wide">
     <div class="tabs" id="tabs">
       <button data-p="p0" class="on">Live Node State &amp; Routing Share</button>
-      <button data-p="p1">Measured Results: v1 vs v2 + Phase 5b</button>
-      <button data-p="p2">Scalability (4 / 8 / 20 Nodes)</button>
+      <button data-p="p1">Measured Results: v1 vs v2 + Phase 5b (8 Nodes)</button>
+      <button data-p="p2">Scalability Results (4 / 8 / 20 Nodes)</button>
       <button data-p="p3">Telemetry &amp; Event Log</button>
     </div>
 
@@ -144,12 +147,12 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{text-align:left
     </div>
 
     <div class="pane" id="p2">
-      <p class="sm" style="margin-top:0"><b>v2 Multi-Node Scalability (Normal Mode, 60k Timesteps, 30 Eval Episodes):</b></p>
+      <p class="sm" style="margin-top:0"><b>v2 Multi-Node Scalability (Normal Mode, 60k Timesteps, 30 Eval Episodes):</b> Active topology highlighted below.</p>
       <table>
         <tr><th>Topology</th><th>Round Robin (ACT / SLA)</th><th>Greedy (ACT / SLA)</th><th>PPO v2 (ACT / SLA / Active)</th><th>PPO v2 + DR (ACT / SLA / Active / TopShare)</th></tr>
-        <tr><td>4 Nodes</td><td class="n">284.7 s / 51.8%</td><td class="n">291.6 s / 55.0%</td><td class="n">187.3 s / 12.3% / 4/4</td><td class="n"><b>184.6 s / 10.2% / 4/4 / 25.8%</b></td></tr>
-        <tr><td>8 Nodes</td><td class="n">234.1 s / 46.3%</td><td class="n">238.7 s / 45.3%</td><td class="n"><b>173.8 s / 19.5% / 8/8</b></td><td class="n">179.5 s / 27.2% / 7/8 / 26.2%</td></tr>
-        <tr><td>20 Nodes</td><td class="n"><b>239.7 s / 38.7%</b></td><td class="n">244.7 s / 43.0%</td><td class="n">274.5 s / 63.2% / 7/20</td><td class="n">282.5 s / 63.3% / 8/20 / 19.7% <span class="tag warn">needs &gt;60k steps</span></td></tr>
+        <tr id="row4"><td>4 Nodes</td><td class="n">284.7 s / 51.8%</td><td class="n">291.6 s / 55.0%</td><td class="n">187.3 s / 12.3% / 4/4</td><td class="n"><b>184.6 s / 10.2% / 4/4 / 25.8%</b></td></tr>
+        <tr id="row8"><td>8 Nodes</td><td class="n">234.1 s / 46.3%</td><td class="n">238.7 s / 45.3%</td><td class="n"><b>173.8 s / 19.5% / 8/8</b></td><td class="n">179.5 s / 27.2% / 7/8 / 26.2%</td></tr>
+        <tr id="row20"><td>20 Nodes</td><td class="n"><b>239.7 s / 38.7%</b></td><td class="n">244.7 s / 43.0%</td><td class="n">274.5 s / 63.2% / 7/20</td><td class="n">282.5 s / 63.3% / 8/20 / 19.7% <span class="tag warn">needs &gt;60k steps</span></td></tr>
       </table>
     </div>
 
@@ -157,15 +160,26 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{text-align:left
   </div>
 </div>
 
-<div class="note"><b>Transparency Note:</b> The live browser simulator above runs a calibrated online surrogate matching <code>env_v2.py</code> physics (source-node locality + queue backpressure) so you can interactively compare <b>PPO v2 + DR</b> (multi-node) against <b>PPO v1</b> (Node-3 collapse). The Reports tabs display your exact measured CSV results from <code>results_v2/v2_comparison.csv</code> and <code>results_v2/v2_scalability.csv</code>.</div>
+<div class="note"><b>Transparency Note:</b> The live browser simulator runs a calibrated online surrogate matching <code>env_v2.py</code> and <code>run_v2_scalability.py</code> physics so you can dynamically switch between 4, 8, and 20 nodes and compare <b>PPO v2 + DR</b> against <b>PPO v1</b>. The Reports tabs display your exact measured CSV results from <code>results_v2/v2_comparison.csv</code> and <code>results_v2/v2_scalability.csv</code>.</div>
 
 <script>
 "use strict";
-const N=8, CAP=[44,52,38,64.17,41,57,34.65,48], BW=[9.5,12,6.5,16.11,8,11,5.19,10];
+const BASE_CAP=[44,52,38,64.17,41,57,34.65,48, 50.2,43.5,61.0,37.8,55.4,46.1,39.9,62.3,49.0,53.7,36.2,58.8];
+const BASE_BW =[9.5,12,6.5,16.11,8,11,5.19,10, 11.4,7.8,14.9,6.2,13.1,9.0,7.1,15.4,10.5,12.6,5.8,13.8];
 const $=id=>document.getElementById(id);
-let S, auto=false, lastAsk=null, tab="p0";
+let N=8, CAP=[], BW=[], S, auto=false, lastAsk=null, tab="p0";
+
+function buildTopology(){
+  N=+$("nNodes").value;
+  CAP=BASE_CAP.slice(0,N);
+  BW=BASE_BW.slice(0,N);
+  $("srcNode").innerHTML=CAP.map((c,i)=>`<option value="${i}">N${i} (${c} Mcps / ${BW[i]} Mbps)</option>`).join("");
+  $("modeTag").textContent=`v2 Active: ${N}-Node State-Dependent Routing`;
+  [4,8,20].forEach(k=>{ const el=$("row"+k); if(el) el.classList.toggle("hi", k===N); });
+}
 
 function init(){
+  buildTopology();
   S={
     nodes:CAP.map(()=>({q:0,on:true})),
     tw:{q:Array(N).fill(0), bw:BW.map(b=>b*(0.85+0.3*Math.random())), off:Array(N).fill(0)},
@@ -173,7 +187,7 @@ function init(){
   };
   lastAsk=null; $("dep").disabled=true;
   $("res").textContent="No task deployed yet.";
-  $("what").innerHTML="Click <b>Ask Twin</b> to compare local execution (0 tx delay) vs remote offloading across all 8 nodes.";
+  $("what").innerHTML="Click <b>Ask Twin</b> to compare local execution (0 tx delay) vs remote offloading.";
 }
 const cl=x=>Math.max(0,Math.min(1,x));
 
@@ -187,12 +201,11 @@ function estTwin(i,src,cpu,dat){
 
 function pickNode(src,cpu,dat){
   const pol=$("pol").value;
-  if(pol==="ppo_v1") return 3; // Demonstrates legacy v1 Node-3 collapse
+  if(pol==="ppo_v1") return Math.min(3, N-1); // Legacy single-node collapse
   if(pol==="rr") return S.rr++%N;
   if(pol==="greedy"){
     let b=0; for(let i=1;i<N;i++) if(S.nodes[i].q<S.nodes[b].q) b=i; return b;
   }
-  // PPO v2 + DR: twin-guided with locality & queue backpressure
   let b=0, best=estTwin(0,src,cpu,dat);
   for(let i=1;i<N;i++){ const v=estTwin(i,src,cpu,dat); if(v<best){best=v;b=i;} }
   return b;
@@ -211,13 +224,13 @@ function deploy(i,src,cpu,dat){
   if(!nd.on){ S.tw.off[i]=4; logl("t",`Twin detected N${i} offline (penalty +60s)`); }
   const ct=comp+tx+nd.q+pen;
 
-  // Update real queues & twin estimates
   S.nodes.forEach(n=>n.q=Math.max(0,n.q*0.65));
   nd.q+=comp*0.85;
   S.tw.q.forEach((_,k)=>S.tw.q[k]=Math.max(0,S.tw.q[k]*0.65+(S.nodes[k].q-S.tw.q[k])*0.45));
   S.tw.bw[i]=0.7*S.tw.bw[i]+0.3*(rate/bs);
 
-  const baseCt=(cpu/47.5)*12.0+(dat/9.8)*1.25;
+  const meanCap=CAP.reduce((a,b)=>a+b,0)/N, meanBw=BW.reduce((a,b)=>a+b,0)/N;
+  const baseCt=(cpu/meanCap)*12.0+(dat/meanBw)*1.25;
   const slaViol=ct>baseCt*1.45;
   if(slaViol) S.slaMiss++;
 
@@ -225,7 +238,7 @@ function deploy(i,src,cpu,dat){
   S.gaps.push((pred-ct)/Math.max(ct,1)); if(S.gaps.length>40)S.gaps.shift();
   S.pr.push(cl(S.tw.q[i]/120)); S.ac.push(cl(nd.q/120)); if(S.pr.length>150){S.pr.shift();S.ac.shift();}
   S.parts.push({from:src,to:i,t:0});
-  logl("r",`src=N${src} → N${i} (${i===src?"local":"offload"}): twin=${pred.toFixed(1)}s, real=${ct.toFixed(1)}s${slaViol?" [SLA MISS]":""}`);
+  logl("r",`[${N}N] src=N${src} → N${i} (${i===src?"local":"offload"}): twin=${pred.toFixed(1)}s, real=${ct.toFixed(1)}s${slaViol?" [SLA MISS]":""}`);
   return {i,src,pred,ct,slaViol};
 }
 
@@ -248,7 +261,6 @@ function tick(){
 }
 
 const resHtml=r=>`<b>Deployed:</b> N${r.src} &rarr; <b>N${r.i}</b> (${r.i===r.src?"Local":"Offload"})<br>Twin: <b style="color:var(--twin)">${r.pred.toFixed(1)} s</b> &middot; Real: <b style="color:var(--real)">${r.ct.toFixed(1)} s</b> ${r.slaViol?'<span class="tag bad">SLA Miss</span>':'<span class="tag good">SLA Met</span>'}`;
-
 function rmse(){return S.pr.length?Math.sqrt(S.pr.reduce((a,p,k)=>a+(p-S.ac[k])**2,0)/S.pr.length):0;}
 
 function render(){
@@ -281,11 +293,13 @@ function drawNet(cv, getLoad, isOff, isMismatch, isReal){
   const r=cv.getBoundingClientRect(), d=devicePixelRatio||1;
   cv.width=r.width*d; cv.height=r.height*d;
   const x=cv.getContext("2d"); x.setTransform(d,0,0,d,0,0);
-  const W=r.width, H=r.height, cx=W/2, cy=H/2, R=Math.min(W,H)*0.36;
+  const W=r.width, H=r.height, cx=W/2, cy=H/2;
+  const R=Math.min(W,H)*(N===20?0.41:0.35);
+  const nr=N===20?12:(N===8?19:22);
   const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const P=CAP.map((_,i)=>[cx+R*Math.cos(i/N*6.2832-1.5708), cy+R*Math.sin(i/N*6.2832-1.5708)]);
 
-  x.strokeStyle=css("--line");
+  x.strokeStyle=css("--line"); x.lineWidth=N===20?0.7:1;
   P.forEach(p=>{x.beginPath();x.moveTo(cx,cy);x.lineTo(p[0],p[1]);x.stroke();});
 
   if(isReal){
@@ -294,7 +308,7 @@ function drawNet(cv, getLoad, isOff, isMismatch, isReal){
       p.t+=0.08;
       const fx=P[p.from][0], fy=P[p.from][1], tx=P[p.to][0], ty=P[p.to][1];
       x.fillStyle=css("--real");
-      x.beginPath(); x.arc(fx+(tx-fx)*p.t, fy+(ty-fy)*p.t, 4.5, 0, 7); x.fill();
+      x.beginPath(); x.arc(fx+(tx-fx)*p.t, fy+(ty-fy)*p.t, 4, 0, 7); x.fill();
     });
   }
 
@@ -302,19 +316,21 @@ function drawNet(cv, getLoad, isOff, isMismatch, isReal){
     const off=isOff(i), ld=getLoad(i);
     x.globalAlpha=off?0.35:1;
     x.fillStyle=off?css("--mute"):`hsl(${Math.round((1-ld)*125)},58%,42%)`;
-    x.beginPath(); x.arc(p[0],p[1],20,0,7); x.fill(); x.globalAlpha=1;
+    x.beginPath(); x.arc(p[0],p[1],nr,0,7); x.fill(); x.globalAlpha=1;
     if(isReal && i===S.curSrc){
       x.strokeStyle=css("--accent"); x.lineWidth=2.5;
-      x.beginPath(); x.arc(p[0],p[1],24,0,7); x.stroke(); x.lineWidth=1;
+      x.beginPath(); x.arc(p[0],p[1],nr+3.5,0,7); x.stroke(); x.lineWidth=1;
     }
     if(isMismatch(i)){
       x.strokeStyle=css("--bad"); x.setLineDash([4,3]); x.lineWidth=2;
-      x.beginPath(); x.arc(p[0],p[1],25,0,7); x.stroke(); x.setLineDash([]); x.lineWidth=1;
+      x.beginPath(); x.arc(p[0],p[1],nr+5,0,7); x.stroke(); x.setLineDash([]); x.lineWidth=1;
     }
-    x.fillStyle="#fff"; x.font="600 12px system-ui,sans-serif"; x.textAlign="center"; x.textBaseline="middle";
+    x.fillStyle="#fff"; x.font=`600 ${N===20?9:12}px system-ui,sans-serif`; x.textAlign="center"; x.textBaseline="middle";
     x.fillText("N"+i,p[0],p[1]);
-    x.fillStyle=css("--mute"); x.font="11px system-ui,sans-serif";
-    x.fillText(off?"offline":Math.round(ld*100)+"%", p[0], p[1]+31);
+    if(N<=8 || i%2===0){
+      x.fillStyle=css("--mute"); x.font=`${N===20?9:11}px system-ui,sans-serif`;
+      x.fillText(off?"off":Math.round(ld*100)+"%", p[0], p[1]+nr+10);
+    }
   });
 }
 
@@ -330,6 +346,7 @@ $("cpu").oninput=e=>$("cpuv").textContent=e.target.value;
 $("dat").oninput=e=>$("datv").textContent=e.target.value;
 $("cond").onchange=()=>{init();render();};
 $("pol").onchange=()=>{init();render();};
+$("nNodes").onchange=()=>{init();render();};
 
 $("ask").onclick=()=>{
   const src=+$("srcNode").value, cpu=+$("cpu").value, dat=+$("dat").value;
